@@ -1,4 +1,10 @@
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 
 import { v4 as uuidv4 } from "uuid";
 
@@ -13,16 +19,22 @@ import type { GoogleAuth, Login, User } from "../../types/api.types";
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const { notify } = useNotify();
-  const { loading, callApi } = useApi({
-    googleAuth: false,
-    login: false,
+
+  const { callApi } = useApi({
+    authenticating: true,
     logout: false,
-    refreshSession: true,
+    checking: true,
   });
 
-  const [error, setError] = useState<string | null>(null);
+  const [isServerRunning, setIsServerRunning] = useState<boolean>(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(() => {
+    const authenticated =
+      localStorage.getItem("isAuthenticated") === "true" ? true : false;
+
+    return authenticated;
+  });
+
   const [user, setUser] = useState<User | null>(null);
-  const authLoading = loading.refreshSession;
 
   const [deviceId] = useState(() => {
     let storedDeviceId = localStorage.getItem("deviceId");
@@ -43,59 +55,84 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     };
   }, [deviceId]);
 
+  const updateSession = useCallback((user: User | null, authFlag: boolean) => {
+    setUser(user);
+    setIsAuthenticated(authFlag);
+    localStorage.setItem("isAuthenticated", authFlag.toString());
+  }, []);
+
   const googleAuth = (body: GoogleAuth) => {
-    callApi("googleAuth", () => authEndpoints.googleAuth(body, config), {
+    callApi("authenticating", () => authEndpoints.googleAuth(body, config), {
       onSuccess: (res) => {
-        setUser(res.data);
+        updateSession(res?.data, true);
       },
     });
   };
 
-  const login = async (payload: Login, onError?: (error: unknown) => void) => {
-    const data = await callApi(
-      "login",
+  const login = async (payload: Login) => {
+    return await callApi(
+      "authenticating",
       () => authEndpoints.login(payload, config),
       {
         onSuccess: (res) => {
-          setUser(res.data);
-          setError(null);
+          updateSession(res?.data, true);
         },
         onError: (error) => {
           const errorMessage =
             error instanceof Error ? error?.message : "Login failed!";
           notify.error(errorMessage);
-          setError(errorMessage);
-          onError?.(error);
         },
       },
     );
-
-    return data?.success;
   };
 
   const logout = () => {
     callApi("logout", () => authEndpoints.logout(), {
-      onSuccess: () => setUser(null),
+      onSuccess: () => {
+        updateSession(null, false);
+      },
     });
   };
 
-  useEffect(() => {
-    const refreshSession = () => {
-      callApi("refreshSession", () => authEndpoints.refreshSession(config), {
-        onSuccess: (res) => {
-          setUser(res.data);
-        },
-      });
-    };
+  const restoreSession = useCallback(() => {
+    callApi("authenticating", () => authEndpoints.refreshSession(config), {
+      onSuccess: (res) => {
+        updateSession(res?.data, true);
+      },
+      onError: () => {
+        updateSession(null, false);
+      },
+    });
+  }, [callApi, config, updateSession]);
 
-    refreshSession();
-  }, [callApi, config, deviceId]);
+  const checkHealth = useCallback(() => {
+    callApi("checking", authEndpoints.healthCheck, {
+      onSuccess: () => {
+        setIsServerRunning(true);
+        restoreSession();
+      },
+      onError: () => {
+        updateSession(null, false);
+      },
+    });
+  }, [updateSession, restoreSession, callApi]);
+
+  useEffect(() => {
+    if (isServerRunning) return;
+
+    checkHealth();
+
+    const interval = setInterval(() => {
+      checkHealth();
+    }, 15000);
+
+    return () => clearInterval(interval);
+  }, [isServerRunning, checkHealth]);
 
   const value = {
-    error,
-    setError,
+    isAuthenticated,
+    isServerRunning,
     user,
-    authLoading,
     googleAuth,
     login,
     setUser,

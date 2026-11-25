@@ -18,6 +18,10 @@ app.use(requestLogger);
 app.use(express.json());
 app.use(cookieParser());
 
+import { healthCheck } from "./controllers/auth.controller.ts";
+
+app.use("/api/health", healthCheck);
+
 import authRouter from "./routes/auth.routes.ts";
 import accountRouter from "./routes/account.routes.ts";
 import filtersRoutes from "./routes/filter.routes.ts";

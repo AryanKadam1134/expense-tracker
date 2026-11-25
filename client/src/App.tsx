@@ -6,8 +6,6 @@ import {
   Navigate,
 } from "react-router-dom";
 
-import LoadingScreen from "./components/common/LoadingScreen";
-
 import DashboardLayout from "./layouts/DashboardLayout";
 
 import SignIn from "./pages/authentication/SignIn";
@@ -32,24 +30,24 @@ import B2BTransferFormPage from "./pages/private/transfers/B2BTransferFormPage";
 import { useAuth } from "./context/auth";
 
 const PublicRoute = () => {
-  const { user, authLoading } = useAuth();
-
-  if (authLoading) {
-    return <LoadingScreen />;
-  }
+  const { isServerRunning, isAuthenticated } = useAuth();
 
   // ❌ If logged in → redirect to dashboard
-  return user ? <Navigate to="/dashboard" replace /> : <Outlet />;
+  return isServerRunning && isAuthenticated ? (
+    <Navigate to="/dashboard" replace />
+  ) : (
+    <Outlet />
+  );
 };
 
 const ProtectedRoute = () => {
-  const { user, authLoading } = useAuth();
+  const { isServerRunning, isAuthenticated } = useAuth();
 
-  if (authLoading) {
-    return <LoadingScreen />;
-  }
-
-  return user ? <Outlet /> : <Navigate to="/signin" replace />;
+  return isServerRunning && isAuthenticated ? (
+    <Outlet />
+  ) : (
+    <Navigate to="/signin" replace />
+  );
 };
 
 const App = () => {

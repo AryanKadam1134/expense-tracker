@@ -20,7 +20,7 @@ import { useAuth } from "../../context/auth";
 import type { Login } from "../../types/api.types";
 
 const SignIn = () => {
-  const { error, login } = useAuth();
+  const { login } = useAuth();
 
   const navigate = useNavigate();
 
@@ -38,8 +38,11 @@ const SignIn = () => {
   const rememberMe = useWatch({ control, name: "rememberMe" });
 
   const onSubmit: SubmitHandler<Login> = async (payload) => {
-    const success = await login(payload, addErrors);
-    if (success) navigate("/details");
+    await login(payload)
+      .then(() => {
+        navigate("/details");
+      })
+      .catch(addErrors);
   };
 
   return (
@@ -100,8 +103,6 @@ const SignIn = () => {
           >
             <CustomCheckbox id="rememberMe" {...register("rememberMe")} />
           </FormField>
-
-          {error && <p className="text-center text-sm text-red-400">{error}</p>}
 
           {/* Submit */}
           <CustomButton

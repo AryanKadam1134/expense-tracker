@@ -1,4 +1,4 @@
-import { Request } from "express";
+import { Request, Response } from "express";
 import { Types } from "mongoose";
 import jwt, { JwtPayload } from "jsonwebtoken";
 import { OAuth2Client } from "google-auth-library";
@@ -14,6 +14,10 @@ import {
   SESSION_COOKIE_OPTIONS,
   REFRESH_TOKEN_COOKIE_OPTIONS,
 } from "../contants.ts";
+
+const healthCheck = async (req: Request, res: Response) => {
+  return res.status(200).json(new ApiRes(200, {}, "OK"));
+};
 
 const generateAccessAndRefreshToken = async (
   userId: string | Types.ObjectId,
@@ -401,4 +405,11 @@ const refreshSession = asynchandler(async (req, res) => {
     .json(new ApiRes(200, user, "refreshed tokens successfully!"));
 });
 
-export { refreshSession, googleAuth, registerUser, loginUser, logoutUser };
+export {
+  healthCheck,
+  refreshSession,
+  googleAuth,
+  registerUser,
+  loginUser,
+  logoutUser,
+};

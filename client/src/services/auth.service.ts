@@ -11,6 +11,8 @@ import type {
 } from "../types/api.types";
 
 export const authEndpoints = {
+  healthCheck: () => api.get(`/health`),
+
   googleAuth: (body: GoogleAuth, config?: AxiosRequestConfig) =>
     api.post<ApiResponse<User>>(`/auth/google`, body, config),
 

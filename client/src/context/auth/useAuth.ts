@@ -5,18 +5,19 @@ import {
   type SetStateAction,
 } from "react";
 
-import type { GoogleAuth, Login, User } from "../../types/api.types";
+import type {
+  ApiResponse,
+  GoogleAuth,
+  Login,
+  User,
+} from "../../types/api.types";
 
 export interface AuthContextType {
-  error: string | null;
-  setError: Dispatch<SetStateAction<string | null>>;
+  isAuthenticated: boolean;
+  isServerRunning: boolean;
   user: User | null;
-  authLoading: boolean;
   googleAuth: (body: GoogleAuth) => void;
-  login: (
-    payload: Login,
-    onError?: (error: unknown) => void,
-  ) => Promise<boolean | undefined>;
+  login: (payload: Login) => Promise<ApiResponse<User> | undefined>;
   setUser: Dispatch<SetStateAction<User | null>>;
   logout: () => void;
 }
