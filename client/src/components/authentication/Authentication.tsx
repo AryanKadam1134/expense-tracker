@@ -3,6 +3,8 @@ import React from "react";
 import AppLogo from "../common/AppLogo";
 import PageHeader from "../common/PageHeader";
 
+import { useAuth } from "../../context/auth/useAuth";
+
 type AuthenticationProps = {
   heading?: string;
   subHeading?: string;
@@ -18,6 +20,8 @@ const Authentication = ({
   formContent,
   formSubContent,
 }: AuthenticationProps) => {
+  const { isServerRunning } = useAuth();
+
   return (
     <div className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#f3f7f4] px-4 py-8 sm:px-8">
       <div className="absolute -left-28 -top-28 size-80 rounded-full bg-[#dcece0] blur-3xl" />
@@ -72,6 +76,12 @@ const Authentication = ({
               </p>
             </div>
           </div>
+
+          {!isServerRunning && (
+            <div className="mb-5 text-center font-mono text-green-500">
+              Waking up the server. Please wait for 10-15 seconds...
+            </div>
+          )}
 
           <PageHeader
             heading={heading}
