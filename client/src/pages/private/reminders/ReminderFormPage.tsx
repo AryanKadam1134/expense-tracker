@@ -140,7 +140,7 @@ const ReminderFormPage = () => {
             id="originalDue"
             type="number"
             min="0.01"
-            step="any"
+            step="0.01"
             {...register("originalDue", {
               ...(isEditing
                 ? {}

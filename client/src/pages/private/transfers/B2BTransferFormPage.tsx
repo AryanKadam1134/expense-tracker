@@ -247,6 +247,8 @@ const B2BTransferFormPage = () => {
           <CustomInput
             id="amount"
             type="number"
+            min="0.01"
+            step="0.01"
             {...register("amount", {
               required: "Amount is required!",
               valueAsNumber: true,

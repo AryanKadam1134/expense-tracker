@@ -338,10 +338,15 @@ const TransactionFormPage = () => {
           <CustomInput
             id="amount"
             type="number"
+            min="0.01"
+            step="0.01"
             placeholder="3000"
             {...register("amount", {
               required: "Amount is required!",
               valueAsNumber: true,
+              validate: (value) =>
+                (Number.isFinite(value) && value > 0) ||
+                "Amount must be greater than 0!",
             })}
             disabled={isEditing}
             readOnly={isReminderSelected}

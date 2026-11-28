@@ -198,9 +198,11 @@ const AccountFormPage = () => {
           <CustomInput
             id="openingBalance"
             type="number"
+            step="0.01"
             placeholder="******"
             {...register("openingBalance", {
               required: "Opening balance is required!",
+              valueAsNumber: true,
             })}
             disabled={isEditing}
           />
