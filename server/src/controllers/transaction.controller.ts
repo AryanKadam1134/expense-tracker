@@ -153,7 +153,6 @@ const addTransaction = asynchandler(async (req, res) => {
   const {
     accountId,
     title,
-    description,
     type,
     date,
     categoryId,
@@ -188,7 +187,6 @@ const addTransaction = asynchandler(async (req, res) => {
     type: string;
     date: Date;
     amount: number;
-    description?: string;
     categoryId?: Types.ObjectId | null;
     reminderId?: Types.ObjectId | null;
     note?: string;
@@ -200,7 +198,6 @@ const addTransaction = asynchandler(async (req, res) => {
     amount,
   };
 
-  if (description) fields.description = description;
   if (note) fields.note = note;
   // --- assign fields --- //
 
@@ -327,19 +324,18 @@ const updateTransaction = asynchandler(async (req, res) => {
     );
   }
 
-  const { title, description, date, categoryId, note } = req.body;
+  const { title, date, categoryId, note } = req.body;
 
   const fields: Partial<
     Pick<
       typeof transaction,
-      "title" | "date" | "categoryId" | "description" | "note"
+      "title" | "date" | "categoryId" | "note"
     >
   > = {};
 
   if (title) fields.title = title;
   if (date) fields.date = date;
 
-  if (description !== undefined) fields.description = description;
   if (note !== undefined) fields.note = note;
 
   const session = await mongoose.startSession();
@@ -482,7 +478,6 @@ const addB2BTransaction = asynchandler(async (req, res) => {
     debitAccountId,
     creditAccountId,
     title,
-    description,
     date,
     categoryId,
     amount,
@@ -519,7 +514,6 @@ const addB2BTransaction = asynchandler(async (req, res) => {
     date: Date;
     amount: number;
     transferId: string;
-    description?: string;
     categoryId?: Types.ObjectId | null;
     note?: string;
   } = {
@@ -535,7 +529,6 @@ const addB2BTransaction = asynchandler(async (req, res) => {
     });
   }
 
-  if (description) sharedFields.description = description;
   if (note) sharedFields.note = note;
 
   const session = await mongoose.startSession();
@@ -654,11 +647,11 @@ const updateB2BTransaction = asynchandler(async (req, res) => {
     throw new ApiError(404, "Transfer not found!");
   }
 
-  const { title, description, date, categoryId, note } = req.body;
+  const { title, date, categoryId, note } = req.body;
   const fields: Partial<
     Pick<
       TransactionDocument,
-      "title" | "description" | "date" | "categoryId" | "note"
+      "title" | "date" | "categoryId" | "note"
     >
   > = {};
 
@@ -674,7 +667,6 @@ const updateB2BTransaction = asynchandler(async (req, res) => {
     fields.date = parsedDate;
   }
 
-  if (description !== undefined) fields.description = description;
   if (note !== undefined) fields.note = note;
 
   const session = await mongoose.startSession();

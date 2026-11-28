@@ -44,7 +44,6 @@ export interface Transaction {
   accountId: string;
   account?: Account;
   title: string;
-  description?: string | null;
   type: string;
   date: string;
   categoryId?: string | null;
@@ -154,7 +153,6 @@ export type AccountPayload = {
 export type TransactionPayload = {
   accountId: string;
   title: string;
-  description?: string | null;
   type: string;
   date: string;
   categoryId?: string | null;
@@ -166,7 +164,7 @@ export type TransactionPayload = {
 export type TransactionUpdatePayload = Partial<
   Pick<
     TransactionPayload,
-    "title" | "description" | "date" | "categoryId" | "note"
+    "title" | "date" | "categoryId" | "note"
   >
 >;
 
@@ -186,7 +184,6 @@ export type B2BTransactionPayload = {
   debitAccountId: string;
   creditAccountId: string;
   title: string;
-  description?: string | null;
   date: string;
   categoryId?: string | null;
   amount: number;
@@ -196,7 +193,7 @@ export type B2BTransactionPayload = {
 export type B2BTransactionUpdatePayload = Partial<
   Pick<
     B2BTransactionPayload,
-    "title" | "description" | "date" | "categoryId" | "note"
+    "title" | "date" | "categoryId" | "note"
   >
 >;
 

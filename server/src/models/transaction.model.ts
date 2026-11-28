@@ -6,7 +6,6 @@ interface TransactionFields {
   ownerId: Types.ObjectId;
   accountId: Types.ObjectId;
   title: string;
-  description?: string | null;
   type: string;
   date: Date;
   categoryId?: Types.ObjectId | null;
@@ -32,7 +31,6 @@ const transactionSchema = new Schema<TransactionFields>(
       type: String,
       required: true,
     },
-    description: String,
     type: {
       type: String,
       required: true,

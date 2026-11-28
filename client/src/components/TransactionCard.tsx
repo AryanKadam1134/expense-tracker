@@ -73,11 +73,6 @@ const TransactionCard = ({ transaction, onDelete }: TransactionCardProps) => {
           <p className="mt-1 text-sm text-light-text-secondary">
             {transaction.account?.name || "Account"}
           </p>
-          {transaction.description && (
-            <p className="mt-2 line-clamp-2 text-sm text-light-text-tertiary">
-              {transaction.description}
-            </p>
-          )}
           <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-light-text-tertiary">
             <span className="inline-flex items-center gap-1.5">
               <CalendarDays size={14} />{" "}

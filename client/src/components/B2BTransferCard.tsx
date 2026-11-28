@@ -66,11 +66,6 @@ const B2BTransferCard = ({ transfer, onDelete }: Props) => {
           <p className="mt-2 inline-flex items-center gap-1.5 text-xs text-light-text-tertiary">
             <CalendarDays size={14} /> {formatDateInAlphaNumeric(debit.date)}
           </p>
-          {debit.description && (
-            <p className="mt-2 text-sm text-light-text-tertiary">
-              {debit.description}
-            </p>
-          )}
           {debit.note && (
             <p className="mt-1 text-xs text-light-text-tertiary">
               {debit.note}

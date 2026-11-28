@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
+
+import dayjs from "dayjs";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -52,6 +54,9 @@ const B2BTransferFormPage = () => {
     formState: { errors, dirtyFields },
   } = useForm<B2BTransactionPayload>({
     mode: "onChange",
+    defaultValues: {
+      date: dayjs().format("YYYY-MM-DD"),
+    },
   });
   const { addErrors } = useFieldErrors(setError);
 
@@ -69,7 +74,6 @@ const B2BTransferFormPage = () => {
             debitAccountId: data.debitTransaction.accountId,
             creditAccountId: data.creditTransaction.accountId,
             title: data.debitTransaction.title,
-            description: data.debitTransaction.description ?? "",
             date: formatDateInISO(data.debitTransaction.date),
             categoryId: data.debitTransaction.categoryId ?? "",
             amount: data.debitTransaction.amount,
@@ -94,14 +98,12 @@ const B2BTransferFormPage = () => {
     const updatePayload = getUpdatedFields(
       {
         title: payload.title,
-        description: payload.description,
         date: payload.date,
         categoryId: payload.categoryId,
         note: payload.note,
       },
       {
         title: dirtyFields.title,
-        description: dirtyFields.description,
         date: dirtyFields.date,
         categoryId: dirtyFields.categoryId,
         note: dirtyFields.note,
@@ -305,19 +307,6 @@ const B2BTransferFormPage = () => {
               )}
             />
           )}
-        </FormField>
-
-        {/* Description */}
-        <FormField
-          id="description"
-          label="Description"
-          error={errors.description?.message}
-        >
-          <CustomTextArea
-            id="description"
-            rows={3}
-            {...register("description")}
-          />
         </FormField>
 
         {/* Note */}

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import dayjs from "dayjs";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 
@@ -57,7 +58,10 @@ const TransactionFormPage = () => {
     formState: { errors, dirtyFields },
   } = useForm<TransactionPayload>({
     mode: "onChange",
-    defaultValues: { reminderId: null },
+    defaultValues: {
+      date: dayjs().format("YYYY-MM-DD"),
+      reminderId: null,
+    },
   });
   const { addErrors } = useFieldErrors(setError);
 
@@ -91,14 +95,12 @@ const TransactionFormPage = () => {
     const updatePayload = getUpdatedFields(
       {
         title: payload.title,
-        description: payload.description,
         date: payload.date,
         categoryId: payload.categoryId,
         note: payload.note,
       },
       {
         title: dirtyFields.title,
-        description: dirtyFields.description,
         date: dirtyFields.date,
         categoryId: dirtyFields.categoryId,
         note: dirtyFields.note,
@@ -192,20 +194,6 @@ const TransactionFormPage = () => {
             {...register("title", {
               required: "Transaction title is required!",
             })}
-          />
-        </FormField>
-
-        {/* Description */}
-        <FormField
-          id="description"
-          label="Description"
-          error={errors?.description?.message}
-        >
-          <CustomTextArea
-            id="description"
-            rows={4}
-            placeholder=""
-            {...register("description")}
           />
         </FormField>
 
