@@ -64,8 +64,8 @@ const Dashboard = () => {
   return (
     <main className="flex flex-col gap-8">
       <section className="relative isolate overflow-hidden rounded-[28px] bg-[#173e2e] px-6 py-8 text-white shadow-[0_18px_55px_rgba(23,62,46,0.18)] sm:px-10 sm:py-10 lg:px-12 lg:py-12">
-        <div className="absolute -right-20 -top-32 -z-10 size-[390px] rounded-full border border-white/10" />
-        <div className="absolute -right-5 -top-20 -z-10 size-[270px] rounded-full border border-white/10" />
+        <div className="absolute -right-20 -top-32 -z-10 size-97.5 rounded-full border border-white/10" />
+        <div className="absolute -right-5 -top-20 -z-10 size-67.5 rounded-full border border-white/10" />
         <div className="absolute -bottom-36 right-28 -z-10 size-72 rounded-full bg-[#a9d5a7]/10 blur-3xl" />
         <div className="max-w-2xl">
           <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#d5e8d8]">
@@ -94,7 +94,7 @@ const Dashboard = () => {
             </Link>
           </div>
         </div>
-        <div className="absolute bottom-8 right-10 hidden size-36 items-center justify-center rounded-[32px] border border-white/10 bg-white/5 text-[#cbe3d0] shadow-inner lg:flex">
+        <div className="absolute bottom-8 right-10 hidden size-36 items-center justify-center rounded-4xl border border-white/10 bg-white/5 text-[#cbe3d0] shadow-inner lg:flex">
           <WalletCards size={62} strokeWidth={1.2} />
         </div>
       </section>
