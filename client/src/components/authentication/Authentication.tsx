@@ -10,7 +10,7 @@ type AuthenticationProps = {
   subHeading?: string;
   onSubmit: () => void;
   formContent: React.ReactNode;
-  formSubContent: React.ReactNode;
+  formSubContent?: React.ReactNode;
 };
 
 const Authentication = ({

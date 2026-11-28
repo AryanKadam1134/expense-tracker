@@ -124,6 +124,21 @@ export type Login = {
   rememberMe?: boolean;
 };
 
+export type ForgotPassword = {
+  email: string;
+};
+
+export type VerifyOTP = {
+  email: string;
+  otp: string;
+};
+
+export type ResetPasswordPayload = {
+  email: string;
+  new_password: string;
+  confirm_password: string;
+};
+
 export type BankPayload = {
   name: string;
 };

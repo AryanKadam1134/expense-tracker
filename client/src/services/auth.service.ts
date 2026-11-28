@@ -8,6 +8,9 @@ import type {
   Register,
   GoogleAuth,
   User,
+  ForgotPassword,
+  VerifyOTP,
+  ResetPasswordPayload,
 } from "../types/api.types";
 
 export const authEndpoints = {
@@ -25,4 +28,13 @@ export const authEndpoints = {
 
   refreshSession: (config?: AxiosRequestConfig) =>
     api.post<ApiResponse<User>>("/auth/refresh-session", {}, config),
+
+  forgotPassword: (body: ForgotPassword) =>
+    api.post<ApiResponse<null>>(`/auth/forgot-password`, body),
+
+  verifyOTP: (body: VerifyOTP) =>
+    api.post<ApiResponse<null>>(`/auth/verify-otp`, body),
+
+  resetPassword: (body: ResetPasswordPayload) =>
+    api.patch<ApiResponse<null>>(`/auth/reset-password`, body),
 };

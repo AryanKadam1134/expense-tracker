@@ -9,6 +9,11 @@ import ApiRes from "../utils/ApiRes.ts";
 import ApiError from "../utils/ApiError.ts";
 import { getEnv } from "../utils/getEnv.ts";
 import { asynchandler } from "../utils/asynchandler.ts";
+import { shootEmail } from "../utils/resendMailShooter.ts";
+import {
+  passwordChangedTemplate,
+  resetPasswordOTPTemplate,
+} from "../utils/emailTemplates.ts";
 
 import {
   SESSION_COOKIE_OPTIONS,
@@ -405,6 +410,173 @@ const refreshSession = asynchandler(async (req, res) => {
     .json(new ApiRes(200, user, "refreshed tokens successfully!"));
 });
 
+const forgotPassword = asynchandler(async (req, res) => {
+  const { email } = req.body;
+
+  if (typeof email !== "string" || !email.trim()) {
+    throw new ApiError(400, "Email is required!", {
+      email: ["Email is required!"],
+    });
+  }
+  if (!/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(email)) {
+    throw new ApiError(400, "Enter a valid email address.", {
+      email: ["Enter a valid email address."],
+    });
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw new ApiError(404, "User not found!", {
+      email: ["No account was found with this email address."],
+    });
+  }
+
+  const otp = Math.floor(100000 + Math.random() * 900000);
+
+  user.otp = otp;
+  user.otpExpiryDate = new Date(Date.now() + 10 * 60 * 1000);
+  await user.save();
+
+  // Send email in background (don't await)
+  shootEmail({
+    to: user.email,
+    subject: "Reset Password OTP",
+    html: resetPasswordOTPTemplate(user, otp),
+  }).catch((error: unknown) => {
+    console.error(
+      "Background: Error sending OTP email:",
+      error instanceof Error ? error.message : error,
+    );
+  });
+
+  return res.status(200).json(new ApiRes(200, null, "OTP sent to your email!"));
+});
+
+const verifyOTP = asynchandler(async (req, res) => {
+  const { email, otp } = req.body;
+
+  const fieldErrors: Record<string, string[]> = {};
+  if (typeof email !== "string" || !email.trim())
+    fieldErrors.email = ["Email is required!"];
+
+  if (typeof otp !== "string" && typeof otp !== "number")
+    fieldErrors.otp = ["Verification code is required!"];
+  else if (!String(otp)) {
+    fieldErrors.otp = ["Verification code is required!"];
+  } else if (!/^\d{6}$/.test(String(otp)))
+    fieldErrors.otp = ["Enter the 6-digit verification code."];
+
+  if (Object.keys(fieldErrors).length) {
+    throw new ApiError(
+      400,
+      "Please correct the highlighted fields.",
+      fieldErrors,
+    );
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw new ApiError(404, "User not found!", {
+      email: ["No account was found with this email address."],
+    });
+  }
+
+  if (
+    user.otp !== Number(otp) ||
+    !user.otpExpiryDate ||
+    user.otpExpiryDate.getTime() < Date.now()
+  ) {
+    throw new ApiError(400, "Invalid or expired verification code.", {
+      otp: ["The verification code is invalid or expired."],
+    });
+  }
+
+  return res.status(200).json(new ApiRes(200, null, "OTP verified!"));
+});
+
+const resetPassword = asynchandler(async (req, res) => {
+  const { email, new_password, confirm_password } = req.body;
+
+  if (typeof email !== "string" || !email.trim()) {
+    throw new ApiError(400, "Email is required!", {
+      email: ["Email is required!"],
+    });
+  }
+
+  if (!/^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$/.test(email)) {
+    throw new ApiError(400, "Enter a valid email address.", {
+      email: ["Enter a valid email address."],
+    });
+  }
+
+  if (
+    typeof new_password !== "string" ||
+    !new_password ||
+    typeof confirm_password !== "string" ||
+    !confirm_password
+  ) {
+    const errors: Record<string, string[]> = {};
+    if (typeof new_password !== "string" || !new_password)
+      errors.new_password = ["New password is required!"];
+    if (typeof confirm_password !== "string" || !confirm_password)
+      errors.confirm_password = ["Please confirm your new password!"];
+    throw new ApiError(400, "Please complete the highlighted fields.", errors);
+  }
+
+  if (new_password.length < 8 || new_password.length > 16) {
+    throw new ApiError(400, "New password is invalid.", {
+      new_password: ["Password must be between 8 and 16 characters."],
+    });
+  }
+
+  if (confirm_password.length < 8 || confirm_password.length > 16) {
+    throw new ApiError(400, "Password confirmation is invalid.", {
+      confirm_password: ["Password must be between 8 and 16 characters."],
+    });
+  }
+
+  if (new_password !== confirm_password) {
+    throw new ApiError(400, "Passwords do not match!", {
+      confirm_password: ["Passwords do not match."],
+    });
+  }
+
+  const user = await User.findOne({ email });
+
+  if (!user) {
+    throw new ApiError(404, "User not found!", {
+      email: ["No account was found with this email address."],
+    });
+  }
+
+  const isPasswordCorrect = await user.isPasswordCorrect(new_password);
+
+  if (isPasswordCorrect) {
+    throw new ApiError(409, "New password cannot be same as old password!", {
+      new_password: ["Choose a password you have not used before."],
+    });
+  }
+
+  user.password = new_password;
+  await user.save({ validateBeforeSave: false });
+
+  // Send email in background (don't await)
+  shootEmail({
+    to: user.email,
+    subject: "Your Password Was Changed Successfully 🔐",
+    html: passwordChangedTemplate(user),
+  }).catch((error: unknown) => {
+    console.error(
+      "Background: Error sending password reset email:",
+      error instanceof Error ? error.message : error,
+    );
+  });
+
+  return res.status(200).json(new ApiRes(200, null, "Password changed!"));
+});
+
 export {
   healthCheck,
   refreshSession,
@@ -412,4 +584,7 @@ export {
   registerUser,
   loginUser,
   logoutUser,
+  forgotPassword,
+  verifyOTP,
+  resetPassword,
 };
