@@ -58,9 +58,11 @@ const SessionsPage = () => {
       ) : (
         <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-light-border-primary bg-light-bg-primary px-6 py-16 text-center text-light-text-secondary">
           <Laptop size={24} />
+
           <p className="font-medium text-light-text-primary">
             No active sessions found
           </p>
+
           <p className="text-sm">Your signed-in devices will appear here.</p>
         </div>
       )}

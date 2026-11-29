@@ -281,7 +281,10 @@ const TransactionFormPage = () => {
           <CustomCheckbox
             id="checkbox"
             checked={customCategory}
-            onChange={(event) => setCustomCategory(event.target.checked)}
+            onChange={(event) => {
+              setValue("categoryId", null);
+              setCustomCategory(event.target.checked);
+            }}
           />
         </FormField>
 

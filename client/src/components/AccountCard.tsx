@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { Landmark } from "lucide-react";
 
 import CustomButton from "./ui/CustomButton";
 
@@ -11,7 +12,6 @@ import useApi from "../hooks/useApi";
 import { useNotify } from "../context/notification";
 
 import type { Account } from "../types/api.types";
-import { Landmark } from "lucide-react";
 
 type AccountCardsProps = {
   account: Account;

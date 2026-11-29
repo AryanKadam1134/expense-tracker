@@ -39,7 +39,9 @@ const SettingsPage = () => {
             <div className="mb-5 flex size-11 items-center justify-center rounded-xl bg-[#eaf3ec] text-[#174936]">
               <Icon size={20} />
             </div>
+
             <p className="font-semibold text-light-text-primary">{title}</p>
+
             <p className="mt-1 text-sm text-light-text-secondary">
               {description}
             </p>

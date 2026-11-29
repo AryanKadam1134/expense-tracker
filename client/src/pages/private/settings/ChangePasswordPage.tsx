@@ -73,7 +73,7 @@ const ChangePasswordPage = () => {
 
       <form
         onSubmit={handleSubmit(onSubmit)}
-        className="grid max-w-3xl gap-5 rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 shadow-sm sm:grid-cols-2 sm:p-7"
+        className="grid gap-5 rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 shadow-sm sm:grid-cols-2 sm:p-7"
       >
         {loading.checking ? (
           <p className="col-span-full text-sm text-light-text-secondary">
