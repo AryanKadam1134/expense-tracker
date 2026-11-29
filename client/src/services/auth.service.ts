@@ -8,7 +8,10 @@ import type {
   Register,
   GoogleAuth,
   User,
+  UserSession,
   ForgotPassword,
+  ChangePasswordPayload,
+  RemoveSessionPayload,
   VerifyOTP,
   ResetPasswordPayload,
 } from "../types/api.types";
@@ -25,6 +28,19 @@ export const authEndpoints = {
     api.post<ApiResponse<User>>("/auth/login", body, config),
 
   logout: () => api.post("/auth/logout"),
+
+  checkPassword: () => api.get<ApiResponse<boolean>>("/auth/check-password"),
+
+  getUserSessions: () => api.get<ApiResponse<UserSession[]>>("/auth/sessions"),
+
+  removeSession: (body: RemoveSessionPayload) =>
+    api.post<ApiResponse<{ isCurrentSession: boolean }>>(
+      "/auth/remove-session",
+      body,
+    ),
+
+  changePassword: (body: ChangePasswordPayload) =>
+    api.patch<ApiResponse<null>>("/auth/password", body),
 
   refreshSession: (config?: AxiosRequestConfig) =>
     api.post<ApiResponse<User>>("/auth/refresh-session", {}, config),

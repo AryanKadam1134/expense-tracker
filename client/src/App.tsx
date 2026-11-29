@@ -26,6 +26,9 @@ import BanksPage from "./pages/private/banks/BanksPage";
 import BankFormPage from "./pages/private/banks/BankFormPage";
 import B2BTransfersPage from "./pages/private/transfers/B2BTransfersPage";
 import B2BTransferFormPage from "./pages/private/transfers/B2BTransferFormPage";
+import SettingsPage from "./pages/private/settings/SettingsPage";
+import ChangePasswordPage from "./pages/private/settings/ChangePasswordPage";
+import SessionsPage from "./pages/private/settings/SessionsPage";
 
 import { useAuth } from "./context/auth";
 
@@ -109,6 +112,12 @@ const App = () => {
               <Route index element={<RemindersPage />} />
               <Route path="add" element={<ReminderFormPage />} />
               <Route path=":reminderId/edit" element={<ReminderFormPage />} />
+            </Route>
+
+            <Route path="/settings">
+              <Route index element={<SettingsPage />} />
+              <Route path="password" element={<ChangePasswordPage />} />
+              <Route path="sessions" element={<SessionsPage />} />
             </Route>
           </Route>
         </Route>

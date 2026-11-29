@@ -19,6 +19,8 @@ export interface AuthContextType {
   googleAuth: (body: GoogleAuth) => void;
   login: (payload: Login) => Promise<ApiResponse<User> | undefined>;
   setUser: Dispatch<SetStateAction<User | null>>;
+  deviceId: string;
+  clearSession: () => void;
   logout: () => void;
 }
 

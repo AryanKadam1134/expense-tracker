@@ -353,6 +353,155 @@ const logoutUser = asynchandler(async (req, res) => {
     .json(new ApiRes(200, {}, "user logged out successfully!"));
 });
 
+const checkPassword = asynchandler(async (req, res) => {
+  const user = await User.findById(req.user?._id);
+
+  if (!user) throw new ApiError(404, "User not found!");
+
+  return res
+    .status(200)
+    .json(new ApiRes(200, Boolean(user.password), "Password status fetched!"));
+});
+
+const getUserSessions = asynchandler(async (req, res) => {
+  const user = await User.findById(req.user?._id);
+
+  if (!user) throw new ApiError(404, "User not found!");
+
+  const sessions = (user.sessions ?? []).map((session) => ({
+    deviceId: session.deviceId,
+    userAgent: session.userAgent,
+    ip: session.ip,
+    rememberMe: session.rememberMe ?? false,
+    createdAt: session.createdAt,
+  }));
+
+  return res.status(200).json(new ApiRes(200, sessions, "Sessions fetched!"));
+});
+
+const removeSession = asynchandler(async (req, res) => {
+  const { deviceId } = req.body as { deviceId?: unknown };
+  const cookieRefreshToken = req.cookies?.refreshToken;
+
+  if (typeof deviceId !== "string" || !deviceId) {
+    throw new ApiError(400, "Device ID is required!", {
+      deviceId: ["Session device ID is required!"],
+    });
+  }
+
+  const user = await User.findById(req.user?._id);
+  if (!user) throw new ApiError(404, "User not found!");
+
+  const sessions = user.sessions ?? [];
+  const sessionToRemove = sessions.find(
+    (session) => session.deviceId === deviceId,
+  );
+
+  if (!sessionToRemove) throw new ApiError(404, "Session not found!");
+
+  const isCurrentSession = sessionToRemove.refreshToken === cookieRefreshToken;
+
+  user.sessions = sessions.filter((session) => session.deviceId !== deviceId);
+  await user.save({ validateBeforeSave: false });
+
+  if (isCurrentSession) {
+    return res
+      .status(200)
+      .clearCookie("accessToken", SESSION_COOKIE_OPTIONS)
+      .clearCookie("refreshToken", SESSION_COOKIE_OPTIONS)
+      .json(new ApiRes(200, { isCurrentSession }, "Logged out!"));
+  }
+
+  return res
+    .status(200)
+    .json(new ApiRes(200, { isCurrentSession }, "Session removed!"));
+});
+
+const changePassword = asynchandler(async (req, res) => {
+  const { old_password, new_password, confirm_password } = req.body as {
+    old_password?: unknown;
+    new_password?: unknown;
+    confirm_password?: unknown;
+  };
+  const user = await User.findById(req.user?._id);
+
+  if (!user) throw new ApiError(404, "User not found!");
+
+  const errors: Record<string, string[]> = {};
+  const hasPassword = Boolean(user.password);
+
+  if (hasPassword && (typeof old_password !== "string" || !old_password))
+    errors.old_password = ["Current password is required!"];
+  if (typeof new_password !== "string" || !new_password)
+    errors.new_password = ["New password is required!"];
+  if (typeof confirm_password !== "string" || !confirm_password)
+    errors.confirm_password = ["Please confirm your new password!"];
+
+  if (Object.keys(errors).length) {
+    throw new ApiError(400, "Please complete the highlighted fields.", errors);
+  }
+
+  if (
+    typeof new_password !== "string" ||
+    typeof confirm_password !== "string" ||
+    (hasPassword && typeof old_password !== "string")
+  ) {
+    throw new ApiError(400, "Please complete the highlighted fields.");
+  }
+
+  const newPassword = new_password;
+  const confirmPassword = confirm_password;
+  const oldPassword = typeof old_password === "string" ? old_password : "";
+
+  if (newPassword.length < 8 || newPassword.length > 16) {
+    throw new ApiError(400, "New password is invalid.", {
+      new_password: ["Password must be between 8 and 16 characters."],
+    });
+  }
+  if (confirmPassword.length < 8 || confirmPassword.length > 16) {
+    throw new ApiError(400, "Password confirmation is invalid.", {
+      confirm_password: ["Password must be between 8 and 16 characters."],
+    });
+  }
+  if (newPassword !== confirmPassword) {
+    throw new ApiError(400, "Passwords do not match!", {
+      confirm_password: ["Passwords do not match."],
+    });
+  }
+  if (hasPassword) {
+    if (!(await user.isPasswordCorrect(oldPassword))) {
+      throw new ApiError(401, "Invalid current password!", {
+        old_password: ["Current password is incorrect."],
+      });
+    }
+    if (await user.isPasswordCorrect(newPassword)) {
+      throw new ApiError(
+        400,
+        "New password cannot match the current password!",
+        {
+          new_password: ["Choose a password you have not used before."],
+        },
+      );
+    }
+  }
+
+  user.password = newPassword;
+  await user.save({ validateBeforeSave: false });
+
+  shootEmail({
+    to: user.email,
+    subject: "Your Password Was Changed Successfully",
+    html: passwordChangedTemplate(user),
+  }).catch((error: unknown) => {
+    console.error(
+      "Background: Error sending password change email:",
+      error instanceof Error ? error.message : error,
+    );
+  });
+
+  return res.status(200).json(new ApiRes(200, null, "Password changed!"));
+});
+
 const refreshSession = asynchandler(async (req, res) => {
   const cookieRefreshToken = req.cookies?.refreshToken;
 
@@ -584,6 +733,10 @@ export {
   registerUser,
   loginUser,
   logoutUser,
+  checkPassword,
+  getUserSessions,
+  removeSession,
+  changePassword,
   forgotPassword,
   verifyOTP,
   resetPassword,

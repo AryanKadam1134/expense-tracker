@@ -94,6 +94,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const clearSession = useCallback(() => {
+    updateSession(null, false);
+  }, [updateSession]);
+
   const restoreSession = useCallback(() => {
     callApi("authenticating", () => authEndpoints.refreshSession(config), {
       onSuccess: (res) => {
@@ -136,6 +140,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     googleAuth,
     login,
     setUser,
+    deviceId,
+    clearSession,
     logout,
   };
 

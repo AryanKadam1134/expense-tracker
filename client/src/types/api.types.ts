@@ -17,6 +17,14 @@ export interface User {
   lastName?: string;
 }
 
+export interface UserSession {
+  deviceId?: string;
+  userAgent?: string;
+  ip?: string;
+  rememberMe: boolean;
+  createdAt: string;
+}
+
 // Bank Interface
 export interface Bank {
   _id: string;
@@ -138,6 +146,16 @@ export type ResetPasswordPayload = {
   confirm_password: string;
 };
 
+export type ChangePasswordPayload = {
+  old_password?: string;
+  new_password: string;
+  confirm_password: string;
+};
+
+export type RemoveSessionPayload = {
+  deviceId: string;
+};
+
 export type BankPayload = {
   name: string;
 };
@@ -162,10 +180,7 @@ export type TransactionPayload = {
 };
 
 export type TransactionUpdatePayload = Partial<
-  Pick<
-    TransactionPayload,
-    "title" | "date" | "categoryId" | "note"
-  >
+  Pick<TransactionPayload, "title" | "date" | "categoryId" | "note">
 >;
 
 export type CategoryPayload = {
@@ -191,10 +206,7 @@ export type B2BTransactionPayload = {
 };
 
 export type B2BTransactionUpdatePayload = Partial<
-  Pick<
-    B2BTransactionPayload,
-    "title" | "date" | "categoryId" | "note"
-  >
+  Pick<B2BTransactionPayload, "title" | "date" | "categoryId" | "note">
 >;
 
 export type PaginationParams = {
