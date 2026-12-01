@@ -22,6 +22,7 @@ import useFieldErrors from "../../../hooks/useFieldErrors";
 import { useNotify } from "../../../context/notification";
 
 import type { ReminderPayload } from "../../../types/api.types";
+import { BellRing, Calendar, IndianRupee } from "lucide-react";
 
 const ReminderFormPage = () => {
   const { notify } = useNotify();
@@ -123,6 +124,7 @@ const ReminderFormPage = () => {
         >
           <CustomInput
             id="title"
+            icon={BellRing}
             type="text"
             placeholder="e.g. Rent"
             {...register("title", { required: "Title is required!" })}
@@ -138,6 +140,7 @@ const ReminderFormPage = () => {
         >
           <CustomInput
             id="originalDue"
+            icon={IndianRupee}
             type="number"
             min="0.01"
             step="0.01"
@@ -165,6 +168,7 @@ const ReminderFormPage = () => {
         >
           <CustomDatePicker
             id="dueDate"
+            icon={Calendar}
             {...register("dueDate", { required: "Due date is required!" })}
           />
         </FormField>

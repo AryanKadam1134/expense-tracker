@@ -1,5 +1,7 @@
 import type { FocusEventHandler, ReactNode, SelectHTMLAttributes } from "react";
 
+import type { LucideIcon } from "lucide-react";
+
 import SelectDropdown from "./SelectDropdown";
 
 import type { SelectOption } from "../../types/components.types";
@@ -12,6 +14,7 @@ type CustomSelectProps = Omit<
   options?: SelectOption[];
   value?: SelectOption["value"] | null;
   error?: ReactNode;
+  icon?: LucideIcon;
   onChange?: (
     value: SelectOption["value"] | "",
     option: SelectOption | null,
@@ -28,6 +31,7 @@ const CustomSelect = ({
   className = "",
   id,
   name,
+  icon,
   disabled = false,
   required = false,
   onBlur,
@@ -59,6 +63,7 @@ const CustomSelect = ({
     <div className="relative w-full">
       <SelectDropdown
         id={id}
+        icon={icon}
         options={options}
         selectedOptions={selectedItem ? [selectedItem] : []}
         placeholder={placeholder}

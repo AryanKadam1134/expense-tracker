@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { Tag } from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -121,6 +122,7 @@ const CategoryFormPage = () => {
         >
           <CustomInput
             id="name"
+            icon={Tag}
             type="text"
             placeholder="e.g. Groceries"
             {...register("name", {

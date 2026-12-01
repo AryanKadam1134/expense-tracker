@@ -3,6 +3,13 @@ import { useCallback, useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+  Calendar,
+  IndianRupee,
+  Repeat2,
+  SquareUserRound,
+  Tag,
+} from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -173,6 +180,7 @@ const B2BTransferFormPage = () => {
             accounts.
           </p>
         </div>
+
         {/* From account */}
         <FormField
           id="debitAccountId"
@@ -187,6 +195,7 @@ const B2BTransferFormPage = () => {
             render={({ field }) => (
               <CustomSelect
                 id="debitAccountId"
+                icon={SquareUserRound}
                 placeholder="Select account"
                 options={accountOptions}
                 value={field.value}
@@ -216,6 +225,7 @@ const B2BTransferFormPage = () => {
             render={({ field }) => (
               <CustomSelect
                 id="creditAccountId"
+                icon={SquareUserRound}
                 placeholder="Select account"
                 options={accountOptions}
                 value={field.value}
@@ -235,6 +245,7 @@ const B2BTransferFormPage = () => {
         >
           <CustomInput
             id="title"
+            icon={Repeat2}
             {...register("title", { required: "Title is required!" })}
           />
         </FormField>
@@ -248,6 +259,7 @@ const B2BTransferFormPage = () => {
         >
           <CustomInput
             id="amount"
+            icon={IndianRupee}
             type="number"
             min="0.01"
             step="0.01"
@@ -267,6 +279,7 @@ const B2BTransferFormPage = () => {
         <FormField id="date" label="Date" required error={errors.date?.message}>
           <CustomDatePicker
             id="date"
+            icon={Calendar}
             {...register("date", { required: "Date is required!" })}
           />
         </FormField>
@@ -288,6 +301,7 @@ const B2BTransferFormPage = () => {
           {customCategory ? (
             <CustomInput
               id="categoryId"
+              icon={Tag}
               {...register("categoryId")}
               disabled={loadingCategoryOptions}
             />
@@ -298,6 +312,7 @@ const B2BTransferFormPage = () => {
               render={({ field }) => (
                 <CustomSelect
                   id="categoryId"
+                  icon={Tag}
                   placeholder="No category"
                   options={categoryOptions}
                   value={field.value}

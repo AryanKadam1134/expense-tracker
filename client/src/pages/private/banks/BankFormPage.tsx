@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { Landmark } from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -116,6 +117,7 @@ const BankFormPage = () => {
         >
           <CustomInput
             id="name"
+            icon={Landmark}
             type="text"
             placeholder="e.g. SBI"
             {...register("name", {

@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { IndianRupee, Landmark, SquareUserRound } from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -125,6 +126,7 @@ const AccountFormPage = () => {
             render={({ field }) => (
               <CustomSelect
                 id="bankId"
+                icon={Landmark}
                 placeholder="Select"
                 options={bankOptions}
                 value={field?.value}
@@ -144,6 +146,7 @@ const AccountFormPage = () => {
         >
           <CustomInput
             id="name"
+            icon={SquareUserRound}
             type="text"
             placeholder="Trading Account"
             {...register("name", {
@@ -197,6 +200,7 @@ const AccountFormPage = () => {
         >
           <CustomInput
             id="openingBalance"
+            icon={IndianRupee}
             type="number"
             step="0.01"
             placeholder="******"

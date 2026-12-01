@@ -1,5 +1,7 @@
 import type { FocusEventHandler, ReactNode } from "react";
 
+import type { LucideIcon } from "lucide-react";
+
 export interface SelectOption {
   value: string | number;
   label: string;
@@ -8,6 +10,7 @@ export interface SelectOption {
 
 export interface SelectDropdownProps {
   id?: string;
+  icon?: LucideIcon;
   options: SelectOption[];
   selectedOptions?: SelectOption[];
   placeholder?: string;

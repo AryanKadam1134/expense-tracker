@@ -3,6 +3,14 @@ import { useCallback, useEffect, useState } from "react";
 import dayjs from "dayjs";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import {
+  ArrowLeftRight,
+  BellRing,
+  Calendar,
+  IndianRupee,
+  SquareUserRound,
+  Tag,
+} from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -170,6 +178,7 @@ const TransactionFormPage = () => {
             render={({ field }) => (
               <CustomSelect
                 id="accountId"
+                icon={SquareUserRound}
                 placeholder="Select"
                 options={accountOptions}
                 value={field?.value}
@@ -189,6 +198,7 @@ const TransactionFormPage = () => {
         >
           <CustomInput
             id="title"
+            icon={ArrowLeftRight}
             type="text"
             placeholder=""
             {...register("title", {
@@ -206,6 +216,7 @@ const TransactionFormPage = () => {
         >
           <CustomDatePicker
             id="date"
+            icon={Calendar}
             type="number"
             placeholder="Select"
             {...register("date", {
@@ -253,15 +264,18 @@ const TransactionFormPage = () => {
             render={({ field }) => (
               <CustomSelect
                 id="reminderId"
+                icon={BellRing}
                 placeholder="No reminder"
                 options={reminderOptions}
                 value={field.value}
                 onChange={(value) => {
                   field.onChange(value || null);
+
                   if (value) {
                     const selectedReminder = reminderOptions.find(
                       (reminder) => reminder.value === value,
                     );
+
                     if (selectedReminder) {
                       setValue("amount", selectedReminder.remainingDue, {
                         shouldValidate: true,
@@ -297,6 +311,7 @@ const TransactionFormPage = () => {
           {customCategory ? (
             <CustomInput
               id="categoryId"
+              icon={Tag}
               type="text"
               placeholder=""
               {...register("categoryId")}
@@ -308,6 +323,7 @@ const TransactionFormPage = () => {
               render={({ field }) => (
                 <CustomSelect
                   id="categoryId"
+                  icon={Tag}
                   placeholder="Select"
                   options={categoryOptions}
                   value={field?.value}
@@ -328,6 +344,7 @@ const TransactionFormPage = () => {
         >
           <CustomInput
             id="amount"
+            icon={IndianRupee}
             type="number"
             min="0.01"
             step="0.01"

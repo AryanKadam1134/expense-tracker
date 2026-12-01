@@ -36,7 +36,7 @@ const PublicRoute = () => {
   const { isServerRunning, isAuthenticated } = useAuth();
 
   // ❌ If logged in → redirect to dashboard
-  return isServerRunning && isAuthenticated ? (
+  return isServerRunning || isAuthenticated ? (
     <Navigate to="/dashboard" replace />
   ) : (
     <Outlet />
@@ -46,7 +46,7 @@ const PublicRoute = () => {
 const ProtectedRoute = () => {
   const { isServerRunning, isAuthenticated } = useAuth();
 
-  return isServerRunning && isAuthenticated ? (
+  return isServerRunning || isAuthenticated ? (
     <Outlet />
   ) : (
     <Navigate to="/signin" replace />

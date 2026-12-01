@@ -25,6 +25,7 @@ import type {
 
 const SelectDropdown = ({
   id,
+  icon,
   options,
   selectedOptions = [],
   placeholder,
@@ -39,6 +40,7 @@ const SelectDropdown = ({
   className = "",
   onBlur,
 }: SelectDropdownProps) => {
+  const Icon = icon;
   const [isOpen, setIsOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -140,7 +142,7 @@ const SelectDropdown = ({
           "aria-required": required || undefined,
           "aria-disabled": disabled || undefined,
         })}
-        className={`${inputClass(error ? "error" : undefined)} ${className} ${
+        className={`relative ${Icon && "pl-10"} ${inputClass(error ? "error" : undefined)} ${className} ${
           multiple ? "h-auto min-h-10" : ""
         } flex items-center justify-between gap-3 text-left ${
           disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer"
@@ -183,6 +185,14 @@ const SelectDropdown = ({
           >
             {selectedOptions[0]?.label || placeholder || "Select an option"}
           </span>
+        )}
+
+        {Icon && (
+          <Icon
+            aria-hidden="true"
+            size={18}
+            className="absolute left-3 top-1/2 -translate-y-1/2 shrink-0 text-light-text-tertiary transition-transform dark:text-dark-text-tertiary"
+          />
         )}
 
         <ChevronDown
