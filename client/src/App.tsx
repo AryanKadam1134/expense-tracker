@@ -33,24 +33,16 @@ import SessionsPage from "./pages/private/settings/SessionsPage";
 import { useAuth } from "./context/auth";
 
 const PublicRoute = () => {
-  const { isServerRunning, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
   // ❌ If logged in → redirect to dashboard
-  return isServerRunning || isAuthenticated ? (
-    <Navigate to="/dashboard" replace />
-  ) : (
-    <Outlet />
-  );
+  return isAuthenticated ? <Navigate to="/dashboard" replace /> : <Outlet />;
 };
 
 const ProtectedRoute = () => {
-  const { isServerRunning, isAuthenticated } = useAuth();
+  const { isAuthenticated } = useAuth();
 
-  return isServerRunning || isAuthenticated ? (
-    <Outlet />
-  ) : (
-    <Navigate to="/signin" replace />
-  );
+  return isAuthenticated ? <Outlet /> : <Navigate to="/signin" replace />;
 };
 
 const App = () => {
