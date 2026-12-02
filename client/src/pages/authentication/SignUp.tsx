@@ -12,13 +12,13 @@ import CustomInput from "../../components/ui/CustomInput";
 import CustomButton from "../../components/ui/CustomButton";
 import CustomInputPassword from "../../components/ui/CustomInputPassword";
 
-import { authEndpoints } from "../../services/auth.service";
-
 import {
   emailValidation,
   passwordValidation,
   usernameValidation,
 } from "../../utils/formValidations";
+
+import { authEndpoints } from "../../services/auth.service";
 
 import useApi from "../../hooks/useApi";
 import useFieldErrors from "../../hooks/useFieldErrors";

@@ -10,8 +10,8 @@ const ACCOUNT_TYPES = [
 ];
 
 const TRANSACTION_TYPES = [
-  { value: "credit", label: "Credit" },
-  { value: "debit", label: "Debit" },
+  { value: "credit", label: "Credit ↗️" },
+  { value: "debit", label: "Debit ↙️" },
 ];
 
 const REMINDERS = [
