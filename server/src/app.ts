@@ -29,6 +29,7 @@ import transactionRouter from "./routes/transaction.routes.ts";
 import categoryRouter from "./routes/category.routes.ts";
 import reminderRouter from "./routes/reminder.routes.ts";
 import bankRouter from "./routes/bank.routes.ts";
+import dashboardRouter from "./routes/dashboard.routes.ts";
 
 app.use("/api/filters", filtersRoutes);
 app.use("/api/auth", authRouter);
@@ -37,5 +38,6 @@ app.use("/api/accounts", accountRouter);
 app.use("/api/transactions", transactionRouter);
 app.use("/api/categories", categoryRouter);
 app.use("/api/reminders", reminderRouter);
+app.use("/api/dashboard", dashboardRouter);
 
 export default app;

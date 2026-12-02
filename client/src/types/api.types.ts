@@ -111,6 +111,46 @@ export interface PaginatedData<T> {
   pagination: PaginationData;
 }
 
+export interface DashboardData {
+  period: { start: string; end: string };
+  overview: {
+    totalBalance: number;
+    income: number;
+    expenses: number;
+    netCashFlow: number;
+    previousIncome: number;
+    previousExpenses: number;
+    previousNetCashFlow: number;
+  };
+  accountBalances: Array<{
+    _id: string;
+    name: string;
+    currentBalance: number;
+    bank: Pick<Bank, "_id" | "name"> | null;
+  }>;
+  cashFlowByDay: Array<{ date: string; income: number; expenses: number }>;
+  spendingByCategory: Array<{ name: string; amount: number }>;
+  reminders: {
+    pendingCount: number;
+    totalOutstanding: number;
+    overdueCount: number;
+    upcoming: Array<
+      Pick<Reminder, "_id" | "title" | "remainingDue" | "dueDate">
+    >;
+  };
+  recentTransactions: Array<
+    Pick<Transaction, "_id" | "title" | "type" | "amount" | "date"> & {
+      account: Pick<Account, "name"> | null;
+      category: Pick<Category, "name"> | null;
+    }
+  >;
+}
+
+export type DashboardParams = {
+  startDate?: string;
+  endDate?: string;
+};
+
 // <!------ Request Payload Types ------!>
 export type GoogleAuth = {
   code: string;

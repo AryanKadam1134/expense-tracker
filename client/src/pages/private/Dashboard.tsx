@@ -1,175 +1,613 @@
+import { useCallback, useEffect, useState } from "react";
+
+import dayjs from "dayjs";
 import { Link } from "react-router-dom";
 import {
+  ArrowDownLeft,
   ArrowLeftRight,
   ArrowUpRight,
   BellRing,
+  CalendarDays,
   ChevronRight,
-  Landmark,
+  CircleAlert,
   Plus,
-  Tags,
+  TrendingDown,
+  TrendingUp,
   WalletCards,
 } from "lucide-react";
+import {
+  Area,
+  AreaChart,
+  CartesianGrid,
+  Cell,
+  Legend,
+  Pie,
+  PieChart,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
+
+import FormField from "../../components/ui/FormField";
+import CustomButton from "../../components/ui/CustomButton";
+import CustomDatePicker from "../../components/ui/CustomDatePicker";
+
+import formatCurrency from "../../utils/formatCurrency";
+import { formatDateInAlphaNumeric } from "../../utils/formatDate";
+
+import { dashboardEndpoints } from "../../services/dashboard.service";
+
+import useApi from "../../hooks/useApi";
 
 import { useAuth } from "../../context/auth/useAuth";
 
+import type { DashboardData, DashboardParams } from "../../types/api.types";
+
 const shortcuts = [
-  {
-    title: "Accounts",
-    description: "Review your balances and account details.",
-    path: "/accounts",
-    icon: WalletCards,
-    tone: "bg-[#eaf3ec] text-[#24533d]",
-  },
-  {
-    title: "Transactions",
-    description: "Record and review money coming in and out.",
-    path: "/transactions",
-    icon: ArrowLeftRight,
-    tone: "bg-[#edf1fa] text-[#4f6495]",
-  },
-  {
-    title: "Transfers",
-    description: "Track money moved between your accounts.",
-    path: "/transfers",
-    icon: ArrowUpRight,
-    tone: "bg-[#f1effb] text-[#6452a1]",
-  },
-  {
-    title: "Reminders",
-    description: "Keep upcoming payments and dues visible.",
-    path: "/reminders",
-    icon: BellRing,
-    tone: "bg-[#fff4df] text-[#9a6820]",
-  },
-  {
-    title: "Banks",
-    description: "Organize the banks behind your accounts.",
-    path: "/banks",
-    icon: Landmark,
-    tone: "bg-[#e8f1f5] text-[#3c7187]",
-  },
-  {
-    title: "Categories",
-    description: "Make your transactions easier to understand.",
-    path: "/categories",
-    icon: Tags,
-    tone: "bg-[#fcefed] text-[#a85d51]",
-  },
-];
+  ["Accounts", "/accounts", WalletCards],
+  ["Transactions", "/transactions", ArrowLeftRight],
+  ["Transfers", "/transfers", ArrowUpRight],
+  ["Reminders", "/reminders", BellRing],
+] as const;
+
+const chartColors = ["#24533d", "#5d8d6e", "#d49a3a", "#a85d51", "#6578ad"];
+
+const initialDateParams: Required<DashboardParams> = {
+  startDate: dayjs().startOf("month").format("YYYY-MM-DD"),
+  endDate: dayjs().format("YYYY-MM-DD"),
+};
+
+const change = (value: number, previous: number) =>
+  previous ? ((value - previous) / Math.abs(previous)) * 100 : null;
+
+const Metric = ({
+  label,
+  value,
+  previous,
+  color = "text-light-text-primary",
+}: {
+  label: string;
+  value: number;
+  previous?: number;
+  color?: string;
+}) => {
+  const percentage = previous === undefined ? null : change(value, previous);
+  return (
+    <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 shadow-sm">
+      <p className="text-xs font-semibold uppercase tracking-[.13em] text-light-text-tertiary">
+        {label}
+      </p>
+      <p className={`mt-3 text-2xl font-semibold tracking-tight ${color}`}>
+        {formatCurrency(value)}
+      </p>
+      {percentage !== null && (
+        <p className="mt-3 inline-flex items-center gap-1 text-xs font-semibold text-light-text-secondary">
+          {percentage >= 0 ? (
+            <TrendingUp size={14} className="text-[#27804f]" />
+          ) : (
+            <TrendingDown size={14} className="text-[#b85040]" />
+          )}
+          {Math.abs(percentage).toFixed(1)}% from previous period
+        </p>
+      )}
+    </article>
+  );
+};
 
 const Dashboard = () => {
   const { user } = useAuth();
+
+  const { loading, callApi } = useApi({ dashboardLoading: true });
+
+  const [dashboard, setDashboard] = useState<DashboardData | null>(null);
+  const [dateParams, setDateParams] =
+    useState<Required<DashboardParams>>(initialDateParams);
+
+  const fetchDashboard = useCallback(
+    (params: DashboardParams) =>
+      callApi(
+        "dashboardLoading",
+        () => dashboardEndpoints.getDashboard(params),
+        {
+          onSuccess: (response) => setDashboard(response.data),
+        },
+      ),
+    [callApi],
+  );
+
+  useEffect(() => {
+    fetchDashboard(initialDateParams);
+  }, [fetchDashboard]);
+
   const firstName = user?.firstName || user?.username || "there";
 
   return (
-    <main className="flex flex-col gap-8">
-      <section className="relative isolate overflow-hidden rounded-[28px] bg-[#173e2e] px-6 py-8 text-white shadow-[0_18px_55px_rgba(23,62,46,0.18)] sm:px-10 sm:py-10 lg:px-12 lg:py-12">
+    <main className="flex flex-col gap-7">
+      <section className="relative isolate overflow-hidden rounded-[28px] bg-[#173e2e] px-6 py-8 text-white shadow-[0_18px_55px_rgba(23,62,46,.18)] sm:px-10 sm:py-10">
         <div className="absolute -right-20 -top-32 -z-10 size-97.5 rounded-full border border-white/10" />
-        <div className="absolute -right-5 -top-20 -z-10 size-67.5 rounded-full border border-white/10" />
-        <div className="absolute -bottom-36 right-28 -z-10 size-72 rounded-full bg-[#a9d5a7]/10 blur-3xl" />
+
         <div className="max-w-2xl">
-          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.16em] text-[#d5e8d8]">
-            <span className="size-1.5 rounded-full bg-[#a9d5a7]" /> Your finance
-            workspace
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[11px] font-medium uppercase tracking-[.16em] text-[#d5e8d8]">
+            <span className="size-1.5 rounded-full bg-[#a9d5a7]" /> Finance
+            overview
           </p>
-          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl lg:text-[42px]">
+
+          <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
             Good to see you, {firstName}.
           </h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-[#d4e1d7] sm:text-base">
-            Keep your accounts, spending, and upcoming payments organized in one
-            calm place.
+
+          <p className="mt-3 text-sm leading-6 text-[#d4e1d7] sm:text-base">
+            {dashboard
+              ? `Here is how your money moved from ${dayjs(dashboard.period.start).format("DD MMM")} to ${dayjs(dashboard.period.end).format("DD MMM")}.`
+              : "Loading your financial picture for this month."}
           </p>
-          <div className="mt-7 flex flex-wrap gap-3">
-            <Link
-              to="/transactions/add"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#d5edda] px-4 py-3 text-sm font-semibold text-[#173e2e] shadow-sm transition hover:bg-white"
-            >
-              <Plus size={17} /> Add a transaction
-            </Link>
-            <Link
-              to="/accounts"
-              className="inline-flex items-center gap-2 rounded-xl border border-white/20 px-4 py-3 text-sm font-medium text-white transition hover:bg-white/10"
-            >
-              View accounts <ChevronRight size={16} />
-            </Link>
-          </div>
-        </div>
-        <div className="absolute bottom-8 right-10 hidden size-36 items-center justify-center rounded-4xl border border-white/10 bg-white/5 text-[#cbe3d0] shadow-inner lg:flex">
-          <WalletCards size={62} strokeWidth={1.2} />
+
+          <Link
+            to="/transactions/add"
+            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#d5edda] px-4 py-3 text-sm font-semibold text-[#173e2e] transition hover:bg-white"
+          >
+            <Plus size={17} /> Add a transaction
+          </Link>
         </div>
       </section>
 
-      <section>
-        <div className="mb-4 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.15em] text-[#6b8f76]">
-              Manage your money
-            </p>
-            <h2 className="mt-1 text-xl font-semibold tracking-tight text-light-text-primary">
-              Your finance toolkit
-            </h2>
-          </div>
-          <p className="hidden text-sm text-light-text-tertiary sm:block">
-            Choose where you want to start.
-          </p>
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          fetchDashboard(dateParams);
+        }}
+        className="flex flex-col gap-3 rounded-2xl border border-light-border-primary bg-light-bg-primary p-4 shadow-sm sm:flex-row sm:items-end"
+      >
+        <FormField
+          className="w-full"
+          id="dashboard-start-date"
+          label="Start date"
+        >
+          <CustomDatePicker
+            id="dashboard-start-date"
+            icon={CalendarDays}
+            value={dateParams.startDate}
+            max={dateParams.endDate}
+            onChange={(event) =>
+              setDateParams((previous) => ({
+                ...previous,
+                startDate: event.target.value,
+              }))
+            }
+            required
+          />
+        </FormField>
+
+        <FormField className="w-full" id="dashboard-end-date" label="End date">
+          <CustomDatePicker
+            id="dashboard-end-date"
+            icon={CalendarDays}
+            value={dateParams.endDate}
+            min={dateParams.startDate}
+            max={dayjs().format("YYYY-MM-DD")}
+            onChange={(event) =>
+              setDateParams((previous) => ({
+                ...previous,
+                endDate: event.target.value,
+              }))
+            }
+            required
+          />
+        </FormField>
+
+        <CustomButton
+          name="Apply range"
+          type="submit"
+          loading={loading.dashboardLoading}
+          className="shrink-0"
+        />
+      </form>
+
+      {loading.dashboardLoading ? (
+        <div className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-10 text-center text-sm text-light-text-tertiary">
+          Loading your dashboard...
         </div>
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {shortcuts.map(({ title, description, path, icon: Icon, tone }) => (
-            <Link
-              key={title}
-              to={path}
-              className="group flex min-h-36 items-start gap-4 rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 shadow-[0_5px_20px_rgba(23,43,36,0.025)] transition-all duration-200 hover:-translate-y-1 hover:border-[#c6d9ca] hover:shadow-[0_14px_34px_rgba(23,43,36,0.08)]"
-            >
-              <span
-                className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tone}`}
-              >
-                <Icon size={20} />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="flex items-center justify-between gap-2 font-semibold text-light-text-primary">
-                  {title}
+      ) : !dashboard ? (
+        <div className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-10 text-center text-sm text-light-text-tertiary">
+          We couldn’t load your dashboard. Please refresh and try again.
+        </div>
+      ) : (
+        <>
+          <section>
+            <div className="mb-4 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#6b8f76]">
+                  {dayjs(dashboard.period.start).format("DD MMM YYYY")} –{" "}
+                  {dayjs(dashboard.period.end).format("DD MMM YYYY")}
+                </p>
+
+                <h2 className="mt-1 text-xl font-semibold text-light-text-primary">
+                  Financial overview
+                </h2>
+              </div>
+
+              <p className="hidden text-sm text-light-text-tertiary sm:block">
+                Transfers are excluded from cash flow.
+              </p>
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              <Metric
+                label="Total balance"
+                value={dashboard.overview.totalBalance}
+              />
+
+              <Metric
+                label="Income"
+                value={dashboard.overview.income}
+                previous={dashboard.overview.previousIncome}
+                color="text-[#27804f]"
+              />
+
+              <Metric
+                label="Expenses"
+                value={dashboard.overview.expenses}
+                previous={dashboard.overview.previousExpenses}
+                color="text-[#b85040]"
+              />
+
+              <Metric
+                label="Net cash flow"
+                value={dashboard.overview.netCashFlow}
+                previous={dashboard.overview.previousNetCashFlow}
+              />
+            </div>
+          </section>
+
+          <section className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+            <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 sm:p-6">
+              <h2 className="font-semibold text-light-text-primary">
+                Cash flow
+              </h2>
+
+              <p className="mt-1 text-sm text-light-text-secondary">
+                Daily income and expenses for the selected period.
+              </p>
+
+              {dashboard.cashFlowByDay.length ? (
+                <div className="mt-6 h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart
+                      data={dashboard.cashFlowByDay}
+                      margin={{ top: 8, right: 4, left: -18, bottom: 0 }}
+                    >
+                      <defs>
+                        <linearGradient
+                          id="incomeGradient"
+                          x1="0"
+                          x2="0"
+                          y1="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#5d9b6e"
+                            stopOpacity={0.34}
+                          />
+
+                          <stop
+                            offset="95%"
+                            stopColor="#5d9b6e"
+                            stopOpacity={0.02}
+                          />
+                        </linearGradient>
+
+                        <linearGradient
+                          id="expenseGradient"
+                          x1="0"
+                          x2="0"
+                          y1="0"
+                          y2="1"
+                        >
+                          <stop
+                            offset="5%"
+                            stopColor="#d98271"
+                            stopOpacity={0.28}
+                          />
+
+                          <stop
+                            offset="95%"
+                            stopColor="#d98271"
+                            stopOpacity={0.02}
+                          />
+                        </linearGradient>
+                      </defs>
+
+                      <CartesianGrid
+                        vertical={false}
+                        stroke="#e6ede7"
+                        strokeDasharray="3 3"
+                      />
+
+                      <XAxis
+                        dataKey="date"
+                        tickFormatter={(value: string) =>
+                          dayjs(value).format("DD MMM")
+                        }
+                        tick={{ fill: "#78907e", fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                        minTickGap={28}
+                      />
+
+                      <YAxis
+                        tickFormatter={(value: number) => `₹${value}`}
+                        tick={{ fill: "#78907e", fontSize: 11 }}
+                        axisLine={false}
+                        tickLine={false}
+                        width={54}
+                      />
+
+                      <Tooltip
+                        labelFormatter={(value) =>
+                          typeof value === "string"
+                            ? formatDateInAlphaNumeric(value)
+                            : value
+                        }
+                        formatter={(value) =>
+                          typeof value === "number" ? formatCurrency(value) : ""
+                        }
+                        contentStyle={{
+                          borderRadius: 12,
+                          border: "1px solid #dfe9e1",
+                          boxShadow: "0 8px 24px rgba(23,62,46,.12)",
+                        }}
+                      />
+
+                      <Legend
+                        iconType="circle"
+                        iconSize={8}
+                        wrapperStyle={{ fontSize: 12, paddingTop: 12 }}
+                      />
+
+                      <Area
+                        type="monotone"
+                        dataKey="income"
+                        name="Income"
+                        stroke="#3d8a56"
+                        strokeWidth={2.5}
+                        fill="url(#incomeGradient)"
+                      />
+
+                      <Area
+                        type="monotone"
+                        dataKey="expenses"
+                        name="Expenses"
+                        stroke="#c96856"
+                        strokeWidth={2.5}
+                        fill="url(#expenseGradient)"
+                      />
+                    </AreaChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="py-16 text-center text-sm text-light-text-tertiary">
+                  Add transactions to see your cash flow.
+                </p>
+              )}
+            </article>
+
+            <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 sm:p-6">
+              <h2 className="font-semibold text-light-text-primary">
+                Spending by category
+              </h2>
+
+              <p className="mt-1 text-sm text-light-text-secondary">
+                Where the selected period’s expenses went.
+              </p>
+
+              {dashboard.spendingByCategory.length ? (
+                <div className="mt-3 h-64">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={dashboard.spendingByCategory}
+                        dataKey="amount"
+                        nameKey="name"
+                        innerRadius="58%"
+                        outerRadius="82%"
+                        paddingAngle={3}
+                        stroke="none"
+                      >
+                        {dashboard.spendingByCategory.map((item, index) => (
+                          <Cell
+                            key={item.name}
+                            fill={chartColors[index % chartColors.length]}
+                          />
+                        ))}
+                      </Pie>
+
+                      <Tooltip
+                        formatter={(value) =>
+                          typeof value === "number" ? formatCurrency(value) : ""
+                        }
+                        contentStyle={{
+                          borderRadius: 12,
+                          border: "1px solid #dfe9e1",
+                          boxShadow: "0 8px 24px rgba(23,62,46,.12)",
+                        }}
+                      />
+
+                      <Legend
+                        iconType="circle"
+                        iconSize={8}
+                        wrapperStyle={{ fontSize: 12, paddingTop: 6 }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <p className="py-16 text-center text-sm text-light-text-tertiary">
+                  No expenses recorded this month.
+                </p>
+              )}
+            </article>
+          </section>
+
+          <section className="grid gap-5 xl:grid-cols-3">
+            <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5">
+              <Header title="Account balances" path="/accounts" />{" "}
+              <div className="mt-4 space-y-3">
+                {dashboard.accountBalances.length ? (
+                  dashboard.accountBalances.slice(0, 5).map((account) => (
+                    <div
+                      key={account._id}
+                      className="flex justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium text-light-text-primary">
+                          {account.name}
+                        </p>
+                        <p className="truncate text-xs text-light-text-tertiary">
+                          {account.bank?.name || "Bank account"}
+                        </p>
+                      </div>
+                      <p className="shrink-0 text-sm font-semibold">
+                        {formatCurrency(account.currentBalance)}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <Empty text="No accounts yet." />
+                )}
+              </div>
+            </article>
+
+            <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5">
+              <Header title="Recent activity" path="/transactions" />{" "}
+              <div className="mt-4 divide-y divide-light-border-primary">
+                {dashboard.recentTransactions.length ? (
+                  dashboard.recentTransactions.map((transaction) => {
+                    const credit = transaction.type === "credit";
+                    const Icon = credit ? ArrowDownLeft : ArrowUpRight;
+                    return (
+                      <div
+                        key={transaction._id}
+                        className="flex items-center justify-between gap-3 py-3 first:pt-0"
+                      >
+                        <div className="flex min-w-0 items-center gap-3">
+                          <span
+                            className={`grid size-9 place-items-center rounded-xl ${credit ? "bg-[#e8f4ed] text-[#27804f]" : "bg-[#fff0ed] text-[#b85040]"}`}
+                          >
+                            <Icon size={16} />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="truncate text-sm font-medium">
+                              {transaction.title}
+                            </p>
+                            <p className="truncate text-xs text-light-text-tertiary">
+                              {transaction.category?.name ||
+                                transaction.account?.name ||
+                                "Uncategorized"}{" "}
+                              · {formatDateInAlphaNumeric(transaction.date)}
+                            </p>
+                          </div>
+                        </div>
+                        <p
+                          className={`shrink-0 text-sm font-semibold ${credit ? "text-[#27804f]" : "text-light-text-primary"}`}
+                        >
+                          {credit ? "+" : "-"}
+                          {formatCurrency(transaction.amount)}
+                        </p>
+                      </div>
+                    );
+                  })
+                ) : (
+                  <Empty text="No transactions yet." />
+                )}
+              </div>
+            </article>
+
+            <article className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5">
+              <Header title="Upcoming reminders" path="/reminders" />
+              <p className="mt-1 text-sm text-light-text-secondary">
+                {dashboard.reminders.pendingCount} pending ·{" "}
+                {formatCurrency(dashboard.reminders.totalOutstanding)} due
+              </p>
+              {dashboard.reminders.overdueCount > 0 && (
+                <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-[#fff0ed] px-2 py-1 text-xs font-semibold text-[#b85040]">
+                  <CircleAlert size={13} /> {dashboard.reminders.overdueCount}{" "}
+                  overdue
+                </p>
+              )}
+              <div className="mt-4 space-y-3">
+                {dashboard.reminders.upcoming.length ? (
+                  dashboard.reminders.upcoming.map((reminder) => (
+                    <div
+                      key={reminder._id}
+                      className="flex justify-between gap-3"
+                    >
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-medium">
+                          {reminder.title}
+                        </p>
+                        <p className="inline-flex items-center gap-1 text-xs text-light-text-tertiary">
+                          <CalendarDays size={12} />
+                          {formatDateInAlphaNumeric(reminder.dueDate)}
+                        </p>
+                      </div>
+                      <p className="shrink-0 text-sm font-semibold">
+                        {formatCurrency(reminder.remainingDue)}
+                      </p>
+                    </div>
+                  ))
+                ) : (
+                  <Empty text="No pending reminders." />
+                )}
+              </div>
+            </article>
+          </section>
+
+          <section>
+            <p className="mb-3 text-xs font-semibold uppercase tracking-[.15em] text-[#6b8f76]">
+              Quick actions
+            </p>
+
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {shortcuts.map(([title, path, Icon]) => (
+                <Link
+                  key={title}
+                  to={path}
+                  className="group flex items-center gap-3 rounded-2xl border border-light-border-primary bg-light-bg-primary p-4 transition hover:-translate-y-0.5 hover:shadow-md"
+                >
+                  <span className="grid size-10 place-items-center rounded-xl bg-[#eaf3ec] text-[#24533d]">
+                    <Icon size={19} />
+                  </span>
+
+                  <span className="flex-1 font-semibold">{title}</span>
+
                   <ChevronRight
                     size={16}
-                    className="text-light-text-tertiary transition group-hover:translate-x-1 group-hover:text-[#24533d]"
+                    className="text-light-text-tertiary transition group-hover:translate-x-1"
                   />
-                </span>
-                <span className="mt-1.5 block text-sm leading-5 text-light-text-secondary">
-                  {description}
-                </span>
-              </span>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-3 rounded-2xl border border-[#dfe9e1] bg-[#edf4ef] p-5 sm:grid-cols-3 sm:p-6">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#567964]">
-            Stay organized
-          </p>
-          <p className="mt-1 text-sm font-medium text-[#294b37]">
-            Keep account details up to date.
-          </p>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#567964]">
-            Understand activity
-          </p>
-          <p className="mt-1 text-sm font-medium text-[#294b37]">
-            Use categories to make entries easier to scan.
-          </p>
-        </div>
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.13em] text-[#567964]">
-            Plan ahead
-          </p>
-          <p className="mt-1 text-sm font-medium text-[#294b37]">
-            Add reminders for payments you need to track.
-          </p>
-        </div>
-      </section>
+                </Link>
+              ))}
+            </div>
+          </section>
+        </>
+      )}
     </main>
   );
 };
+
+const Header = ({ title, path }: { title: string; path: string }) => (
+  <div className="flex items-center justify-between">
+    <h2 className="font-semibold text-light-text-primary">{title}</h2>
+
+    <Link to={path} className="text-xs font-semibold text-[#24533d]">
+      View all
+    </Link>
+  </div>
+);
+
+const Empty = ({ text }: { text: string }) => (
+  <p className="py-6 text-center text-sm text-light-text-tertiary">{text}</p>
+);
 
 export default Dashboard;
