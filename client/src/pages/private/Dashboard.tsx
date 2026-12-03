@@ -95,6 +95,53 @@ const Metric = ({
   );
 };
 
+const DashboardSkeleton = () => (
+  <div className="animate-pulse space-y-7" aria-label="Loading dashboard">
+    <section>
+      <div className="mb-4 flex items-end justify-between">
+        <div className="space-y-2">
+          <div className="h-3 w-28 rounded bg-light-bg-secondary" />
+          <div className="h-6 w-44 rounded bg-light-bg-secondary" />
+        </div>
+        <div className="hidden h-4 w-52 rounded bg-light-bg-secondary sm:block" />
+      </div>
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div
+            key={index}
+            className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-5"
+          >
+            <div className="h-3 w-24 rounded bg-light-bg-secondary" />
+            <div className="mt-4 h-8 w-36 rounded bg-light-bg-secondary" />
+            <div className="mt-4 h-3 w-28 rounded bg-light-bg-secondary" />
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section className="grid gap-5 xl:grid-cols-[1.5fr_1fr]">
+      <SkeletonPanel className="h-80" />
+      <SkeletonPanel className="h-80" />
+    </section>
+
+    <section className="grid gap-5 xl:grid-cols-3">
+      {Array.from({ length: 3 }, (_, index) => (
+        <SkeletonPanel key={index} className="h-56" />
+      ))}
+    </section>
+  </div>
+);
+
+const SkeletonPanel = ({ className }: { className: string }) => (
+  <div
+    className={`rounded-2xl border border-light-border-primary bg-light-bg-primary p-5 ${className}`}
+  >
+    <div className="h-5 w-36 rounded bg-light-bg-secondary" />
+    <div className="mt-2 h-3 w-52 rounded bg-light-bg-secondary" />
+    <div className="mt-7 h-[calc(100%-76px)] rounded-xl bg-light-bg-secondary/70" />
+  </div>
+);
+
 const Dashboard = () => {
   const { user } = useAuth();
 
@@ -204,10 +251,8 @@ const Dashboard = () => {
         />
       </form>
 
-      {loading.dashboardLoading ? (
-        <div className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-10 text-center text-sm text-light-text-tertiary">
-          Loading your dashboard...
-        </div>
+      {!dashboard && loading.dashboardLoading ? (
+        <DashboardSkeleton />
       ) : !dashboard ? (
         <div className="rounded-2xl border border-light-border-primary bg-light-bg-primary p-10 text-center text-sm text-light-text-tertiary">
           We couldn’t load your dashboard. Please refresh and try again.
