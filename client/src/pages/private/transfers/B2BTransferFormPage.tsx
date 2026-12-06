@@ -4,7 +4,7 @@ import dayjs from "dayjs";
 import { Controller, useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
 import {
-  Calendar,
+  CalendarDays,
   IndianRupee,
   Repeat2,
   SquareUserRound,
@@ -281,7 +281,7 @@ const B2BTransferFormPage = () => {
         <FormField id="date" label="Date" required error={errors.date?.message}>
           <CustomDatePicker
             id="date"
-            icon={Calendar}
+            icon={CalendarDays}
             max={today}
             {...register("date", { required: "Date is required!" })}
           />

@@ -6,7 +6,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import {
   ArrowLeftRight,
   BellRing,
-  Calendar,
+  CalendarDays,
   IndianRupee,
   SquareUserRound,
   Tag,
@@ -220,7 +220,7 @@ const TransactionFormPage = () => {
         >
           <CustomDatePicker
             id="date"
-            icon={Calendar}
+            icon={CalendarDays}
             placeholder="Select"
             max={today}
             {...register("date", {

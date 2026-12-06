@@ -2,6 +2,7 @@ import { useCallback, useEffect } from "react";
 
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { useNavigate, useParams } from "react-router-dom";
+import { BellRing, CalendarDays, IndianRupee } from "lucide-react";
 
 import PageHeader from "../../../components/common/PageHeader";
 
@@ -22,7 +23,6 @@ import useFieldErrors from "../../../hooks/useFieldErrors";
 import { useNotify } from "../../../context/notification";
 
 import type { ReminderPayload } from "../../../types/api.types";
-import { BellRing, Calendar, IndianRupee } from "lucide-react";
 
 const ReminderFormPage = () => {
   const { notify } = useNotify();
@@ -81,7 +81,7 @@ const ReminderFormPage = () => {
         onSuccess: (response) => {
           notify.success(
             response.message ||
-              (isEditing ? "Reminder updated!" : "Reminder created!"),
+            (isEditing ? "Reminder updated!" : "Reminder created!"),
           );
 
           navigate("/reminders");
@@ -148,12 +148,12 @@ const ReminderFormPage = () => {
               ...(isEditing
                 ? {}
                 : {
-                    required: "Opening due is required!",
-                    valueAsNumber: true,
-                    validate: (value) =>
-                      (Number.isFinite(value) && value > 0) ||
-                      "Opening due must be greater than 0!",
-                  }),
+                  required: "Opening due is required!",
+                  valueAsNumber: true,
+                  validate: (value) =>
+                    (Number.isFinite(value) && value > 0) ||
+                    "Opening due must be greater than 0!",
+                }),
             })}
             disabled={isEditing}
           />
@@ -168,7 +168,7 @@ const ReminderFormPage = () => {
         >
           <CustomDatePicker
             id="dueDate"
-            icon={Calendar}
+            icon={CalendarDays}
             {...register("dueDate", { required: "Due date is required!" })}
           />
         </FormField>
