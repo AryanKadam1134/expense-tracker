@@ -39,6 +39,8 @@ import { useNotify } from "../../../context/notification";
 import type { TransactionPayload } from "../../../types/api.types";
 
 const TransactionFormPage = () => {
+  const today = dayjs().format("YYYY-MM-DD");
+
   const { notify } = useNotify();
 
   const { transactionId } = useParams();
@@ -67,7 +69,7 @@ const TransactionFormPage = () => {
   } = useForm<TransactionPayload>({
     mode: "onChange",
     defaultValues: {
-      date: dayjs().format("YYYY-MM-DD"),
+      date: today,
       reminderId: null,
     },
   });
@@ -130,7 +132,7 @@ const TransactionFormPage = () => {
         onSuccess: (res) => {
           notify.success(
             res?.message ||
-              (isEditing ? "Transaction updated!" : "Transaction created!"),
+            (isEditing ? "Transaction updated!" : "Transaction created!"),
           );
 
           navigate("/transactions");
@@ -152,6 +154,8 @@ const TransactionFormPage = () => {
   useEffect(() => {
     fetchTransaction();
   }, [fetchTransaction]);
+
+
 
   return (
     <div className="flex flex-col gap-6">
@@ -217,8 +221,8 @@ const TransactionFormPage = () => {
           <CustomDatePicker
             id="date"
             icon={Calendar}
-            type="number"
             placeholder="Select"
+            max={today}
             {...register("date", {
               required: "Transaction date is required!",
             })}

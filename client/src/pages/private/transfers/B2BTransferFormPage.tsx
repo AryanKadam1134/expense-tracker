@@ -36,6 +36,8 @@ import { useNotify } from "../../../context/notification";
 import type { B2BTransactionPayload } from "../../../types/api.types";
 
 const B2BTransferFormPage = () => {
+  const today = dayjs().format("YYYY-MM-DD");
+
   const { notify } = useNotify();
 
   const { transferId } = useParams();
@@ -62,7 +64,7 @@ const B2BTransferFormPage = () => {
   } = useForm<B2BTransactionPayload>({
     mode: "onChange",
     defaultValues: {
-      date: dayjs().format("YYYY-MM-DD"),
+      date: today,
     },
   });
   const { addErrors } = useFieldErrors(setError);
@@ -132,7 +134,7 @@ const B2BTransferFormPage = () => {
         onSuccess: (res) => {
           notify.success(
             res.message ||
-              (isEditing ? "Transfer updated!" : "Transfer created!"),
+            (isEditing ? "Transfer updated!" : "Transfer created!"),
           );
 
           navigate("/transfers");
@@ -280,6 +282,7 @@ const B2BTransferFormPage = () => {
           <CustomDatePicker
             id="date"
             icon={Calendar}
+            max={today}
             {...register("date", { required: "Date is required!" })}
           />
         </FormField>
