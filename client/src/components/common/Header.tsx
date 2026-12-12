@@ -6,6 +6,7 @@ import AppLogo from "./AppLogo";
 
 const Header = ({ onMenuClick }: { onMenuClick: () => void }) => {
   const { user } = useAuth();
+
   const displayName = user?.firstName || user?.username || "Your account";
   const initials = displayName.slice(0, 1).toUpperCase();
 
